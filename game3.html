@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Adu Cepetan</title>
+    <style>
+        :root {
+            --neon-p1: #ff0055;
+            --neon-p2: #00f2fe;
+            --neon-go: #44ff00;
+            --bg: #050508;
+        }
+
+        body {
+            margin: 0; background-color: var(--bg);
+            font-family: 'Arial Black', sans-serif;
+            overflow: hidden; touch-action: none; color: white;
+            user-select: none;
+        }
+
+        .header-ui {
+            position: absolute; top: 0; width: 100%; height: 120px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 20px; box-sizing: border-box; z-index: 50;
+        }
+
+        .top-menu-btn {
+            position: absolute; top: 10px; left: 20px;
+            padding: 8px 15px; background: rgba(255,255,255,0.1);
+            color: white; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px; cursor: pointer; z-index: 60;
+            font-size: 0.7rem; font-weight: bold; text-transform: uppercase;
+        }
+
+        .score-box {
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid currentColor;
+            padding: 5px 20px; border-radius: 15px;
+            box-shadow: 0 0 15px currentColor;
+            text-align: center; min-width: 100px;
+            margin-top: 50px;
+        }
+
+        .score-num { font-size: 2.5rem; display: block; line-height: 1; }
+        .score-label { font-size: 0.7rem; opacity: 0.8; letter-spacing: 2px; margin-bottom: 2px; display: block; }
+
+        #game-container { display: flex; width: 100vw; height: 100vh; position: relative; padding-top: 120px; box-sizing: border-box; }
+
+        .player-side { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+        #p1-side { border-right: 1px solid rgba(255,255,255,0.1); }
+
+        .tap-area {
+            width: 85%; height: 50%;
+            border-radius: 40px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 6px solid currentColor;
+            background: rgba(255,255,255,0.02);
+            cursor: pointer; transition: 0.1s;
+            z-index: 5;
+        }
+
+        .tap-area:active { transform: scale(0.95); background: currentColor; }
+        
+        .shake-penalty { animation: shakeHard 0.4s; border-color: #ff0000 !important; background: rgba(255,0,0,0.2) !important; }
+        @keyframes shakeHard {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-10px, 5px); }
+            40% { transform: translate(10px, -5px); }
+            60% { transform: translate(-10px, -5px); }
+            80% { transform: translate(10px, 5px); }
+        }
+
+        .penalty-text {
+            position: absolute; font-size: 3rem; color: #ff0000;
+            font-weight: 900; pointer-events: none;
+            animation: explodeOut 0.6s ease-out forwards; z-index: 60;
+            text-shadow: 0 0 20px #ff0000;
+        }
+        @keyframes explodeOut {
+            0% { opacity: 1; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(2) translateY(-80px); }
+        }
+
+        #central-ui {
+            position: absolute; top: 55%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 40; pointer-events: none;
+        }
+
+        #signal-circle {
+            width: 130px; height: 130px; border-radius: 50%;
+            background: #111; border: 8px solid #333;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; font-weight: bold; transition: all 0.1s;
+            text-align: center; text-transform: uppercase;
+        }
+
+        .signal-go {
+            background: var(--neon-go) !important; border-color: #fff !important;
+            transform: scale(1.3); box-shadow: 0 0 60px var(--neon-go); color: #000;
+            font-size: 2rem !important;
+        }
+
+        .screen {
+            position: absolute; inset: 0; background: rgba(5, 5, 8, 0.98);
+            z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; backdrop-filter: blur(15px);
+        }
+
+        .btn-group { display: flex; flex-direction: column; gap: 15px; width: 250px; }
+
+        .menu-btn {
+            padding: 18px; font-size: 1.1rem; border-radius: 50px; 
+            border: none; cursor: pointer; font-weight: 900; 
+            text-transform: uppercase; transition: 0.2s;
+        }
+        .btn-main { background: white; color: black; }
+        .btn-alt { background: #222; color: white; border: 1px solid rgba(255,255,255,0.1); }
+        
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+<button class="top-menu-btn" onclick="window.location.href='index.html'">KABUR KE MENU</button>
+
+<div id="start-screen" class="screen">
+    <h1 style="font-size: 2.5rem; color: var(--neon-p1); margin: 0; text-shadow: 0 0 20px var(--neon-p1);">ADU CEPETAN - KONSETRASI LAH..</h1>
+    <p style="color:#fff; font-size: 1.1rem; margin: 20px 0 40px 0; font-weight: bold;">
+        TEKAN PAS "GO!"<br>
+        <span style="color: #ff0000; font-size: 0.9rem;">Nyolong Start = Skor Minus (Auto Logout)</span>
+    </p>
+    <div class="btn-group">
+        <button class="menu-btn btn-main" onclick="startGame()">SIAP JADI MUALAF</button>
+        <button class="menu-btn btn-alt" onclick="window.location.href='index.html'">SAYA MASIH SETIA</button>
+    </div>
+</div>
+
+<div id="result-screen" class="screen" style="display: none;">
+    <h1 id="winner-text" style="font-size: 2.5rem; margin-bottom: 20px;"></h1>
+    <p id="result-insult" style="margin-bottom: 40px; font-weight: bold; color: #ff0055;"></p>
+    <div class="btn-group">
+        <button class="menu-btn btn-main" onclick="rematch()">REMATCH (BELUM IKHLAS)</button>
+        <button class="menu-btn btn-alt" onclick="window.location.href='index.html'">PULANG & TOBAT</button>
+    </div>
+</div>
+
+<div class="header-ui">
+    <div class="score-box" style="color: var(--neon-p1);">
+        <span class="score-label">DOSA P1</span>
+        <span id="score1" class="score-num">0</span>
+    </div>
+    <div class="score-box" style="color: var(--neon-p2);">
+        <span class="score-label">DOSA P2</span>
+        <span id="score2" class="score-num">0</span>
+    </div>
+</div>
+
+<div id="game-container">
+    <div id="p1-side" class="player-side" style="color: var(--neon-p1);">
+        <div id="tap1" class="tap-area" onpointerdown="handleTap(1)">
+            <h2 style="font-size: 2.5rem; margin:0;">TAP!</h2>
+            <small style="opacity:0.5">JANGAN NYOLONG</small>
+        </div>
+    </div>
+
+    <div id="central-ui">
+        <div id="signal-circle">SABAR...</div>
+    </div>
+
+    <div id="p2-side" class="player-side" style="color: var(--neon-p2);">
+        <div id="tap2" class="tap-area" onpointerdown="handleTap(2)">
+            <h2 style="font-size: 2.5rem; margin:0;">TAP!</h2>
+            <small style="opacity:0.5">JANGAN NYOLONG</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    let score1 = 0, score2 = 0, canTap = false, gameActive = false, rounds = 0;
+    const maxRounds = 5;
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let signalTimeout;
+
+    function playSound(f, d, v=0.1) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+            g.gain.setValueAtTime(v, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + d);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + d);
+        } catch(e) {}
+    }
+
+    function startGame() {
+        document.getElementById('start-screen').style.display = 'none';
+        resetGameStats();
+        gameActive = true;
+        nextRound();
+    }
+
+    function rematch() {
+        document.getElementById('result-screen').style.display = 'none';
+        resetGameStats();
+        gameActive = true;
+        nextRound();
+    }
+
+    function resetGameStats() {
+        score1 = 0; score2 = 0; rounds = 0;
+        updateScores();
+        const signal = document.getElementById('signal-circle');
+        signal.textContent = "SABAR...";
+        signal.classList.remove('signal-go');
+    }
+
+    function nextRound() {
+        if (rounds >= maxRounds) return endGame();
+        canTap = false;
+        const signal = document.getElementById('signal-circle');
+        signal.textContent = "TAHAN...";
+        signal.classList.remove('signal-go');
+
+        clearTimeout(signalTimeout);
+        signalTimeout = setTimeout(() => {
+            if (!gameActive) return;
+            canTap = true;
+            signal.textContent = "GO!";
+            signal.classList.add('signal-go');
+            playSound(1000, 0.2, 0.2);
+        }, Math.random() * 3000 + 1500);
+    }
+
+    function handleTap(player) {
+        if (!gameActive) return;
+        const tapArea = document.getElementById('tap' + player);
+        const side = document.getElementById('p' + player + '-side');
+
+        if (!canTap) {
+            // NYOLONG START = PENALTI
+            if (player === 1) score1--; else score2--;
+            updateScores();
+            playSound(80, 0.4, 0.3);
+
+            tapArea.classList.add('shake-penalty');
+            const pText = document.createElement('div');
+            pText.className = 'penalty-text';
+            pText.textContent = 'NYOLONG!';
+            side.appendChild(pText);
+
+            setTimeout(() => {
+                tapArea.classList.remove('shake-penalty');
+                pText.remove();
+            }, 600);
+            return;
+        }
+
+        // BERHASIL TAP DULUAN
+        canTap = false;
+        rounds++;
+        if (player === 1) score1++; else score2++;
+        updateScores();
+        playSound(600, 0.1, 0.2);
+        
+        document.getElementById('signal-circle').textContent = "P" + player + " CEPET!";
+        setTimeout(() => {
+            if(gameActive) nextRound();
+        }, 1200);
+    }
+
+    function updateScores() {
+        document.getElementById('score1').textContent = score1;
+        document.getElementById('score2').textContent = score2;
+    }
+
+    function endGame() {
+        gameActive = false;
+        clearTimeout(signalTimeout);
+        const screen = document.getElementById('result-screen');
+        const winTxt = document.getElementById('winner-text');
+        const insult = document.getElementById('result-insult');
+        screen.style.display = 'flex';
+        
+        if (score1 > score2) { 
+            winTxt.textContent = "PLAYER 1 WIN! 🏆"; winTxt.style.color = "var(--neon-p1)";
+            insult.textContent = "P2 RESMI LOGIN AGAMA BARU!";
+        } else if (score2 > score1) { 
+            winTxt.textContent = "PLAYER 2 WIN! 🏆"; winTxt.style.color = "var(--neon-p2)";
+            insult.textContent = "P1 BURUAN GANTI KTP!";
+        } else { 
+            winTxt.textContent = "SERI! 🤝"; winTxt.style.color = "white";
+            insult.textContent = "KALIAN BERDUA MASIH AMAN...";
+        }
+    }
+</script>
+</body>
+</html>

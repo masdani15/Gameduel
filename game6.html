@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Maze: Mouse Battle</title>
+    <style>
+        :root {
+            --bg: #000;
+            --wall: #111;
+            --neon-blue: #00f2fe;
+            --neon-red: #ff0055;
+            --neon-yellow: #fff200;
+        }
+
+        * { box-sizing: border-box; touch-action: manipulation; }
+
+        body {
+            margin: 0; background-color: var(--bg);
+            font-family: 'Arial Black', sans-serif;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            height: 100vh; overflow: hidden; color: white;
+        }
+
+        /* TOMBOL MENU KIRI ATAS */
+        .top-menu-btn {
+            position: absolute; top: 20px; left: 20px;
+            padding: 8px 15px; background: rgba(255,255,255,0.1);
+            color: white; border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px; cursor: pointer; z-index: 60;
+            font-size: 0.7rem; font-weight: bold; text-transform: uppercase;
+        }
+
+        #game-header { margin-bottom: 10px; letter-spacing: 2px; text-shadow: 0 0 10px white; font-size: 1rem; opacity: 0.8; }
+
+        #maze-container {
+            display: grid;
+            grid-template-columns: repeat(13, 1fr);
+            grid-template-rows: repeat(13, 1fr);
+            width: min(85vw, 420px);
+            height: min(85vw, 420px);
+            background: #000; border: 4px solid #333; border-radius: 12px;
+            position: relative;
+        }
+
+        .cell { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; font-size: clamp(1rem, 4vw, 1.5rem); }
+        .wall { background-color: var(--wall); box-shadow: inset 0 0 8px #222; border: 0.5px solid #333; }
+        
+        .finish-zone { background: radial-gradient(circle, rgba(255,242,0,0.15) 0%, transparent 70%); }
+        .cheese { filter: drop-shadow(0 0 10px var(--neon-yellow)); z-index: 5; }
+        
+        .mouse-p1 { filter: drop-shadow(0 0 10px var(--neon-blue)); z-index: 10; position: absolute; }
+        .mouse-p2 { filter: hue-rotate(150deg) drop-shadow(0 0 10px var(--neon-red)); z-index: 10; position: absolute; }
+
+        /* KONTROL */
+        #ui-layer { position: absolute; bottom: 2vh; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; pointer-events: none; }
+        .controls { display: grid; grid-template-columns: repeat(3, 55px); grid-template-rows: repeat(2, 55px); gap: 10px; pointer-events: auto; }
+        
+        .btn { 
+            background: #0a0a0a; border: 2px solid #444; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 1.2rem; color: white; cursor: pointer; 
+        }
+        .btn:active { transform: scale(0.85); background: #222; }
+        .btn-blue { border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px rgba(0,242,254,0.2); }
+        .btn-red { border-color: var(--neon-red); color: var(--neon-red); box-shadow: 0 0 10px rgba(255,0,85,0.2); }
+
+        .up { grid-column: 2; }
+        .left { grid-column: 1; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+
+        /* OVERLAYS */
+        .overlay-screen {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.95);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 100;
+            backdrop-filter: blur(15px); text-align: center;
+        }
+
+        .btn-group { display: flex; flex-direction: column; gap: 15px; width: 220px; }
+        .menu-btn {
+            padding: 18px; font-size: 1rem; border: none;
+            border-radius: 50px; cursor: pointer; transition: 0.3s;
+            font-weight: 900; text-transform: uppercase;
+        }
+        .btn-main { background: white; color: black; }
+        .btn-alt { background: #222; color: white; border: 1px solid rgba(255,255,255,0.1); }
+        
+        #winner-text { font-size: 2.5rem; margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+
+    <button class="top-menu-btn" onclick="window.location.href='index.html'">MENU</button>
+
+    <div id="start-screen" class="overlay-screen">
+        <h1 style="font-size: 2.5rem; color: var(--neon-yellow); margin-bottom: 10px; text-shadow: 0 0 15px var(--neon-yellow);">NEON MAZE</h1>
+        <p style="color: white; opacity: 0.6; margin-bottom: 40px; letter-spacing: 2px;">AMBIL KEJUNYA!</p>
+        <div class="btn-group">
+            <button class="menu-btn btn-main" onclick="startGame()">MULAI GAME</button>
+            <button class="menu-btn btn-alt" onclick="window.location.href='index.html'">MENU UTAMA</button>
+        </div>
+    </div>
+
+    <h2 id="game-header">SIAPA CEPAT DIA DAPAT 🧀</h2>
+
+    <div id="maze-container"></div>
+
+    <div id="ui-layer">
+        <div class="controls">
+            <div class="btn btn-blue up" onclick="move(1, 0, -1)">▲</div>
+            <div class="btn btn-blue left" onclick="move(1, -1, 0)">◀</div>
+            <div class="btn btn-blue down" onclick="move(1, 0, 1)">▼</div>
+            <div class="btn btn-blue right" onclick="move(1, 1, 0)">▶</div>
+        </div>
+        <div class="controls">
+            <div class="btn btn-red up" onclick="move(2, 0, -1)">▲</div>
+            <div class="btn btn-red left" onclick="move(2, -1, 0)">◀</div>
+            <div class="btn btn-red down" onclick="move(2, 0, 1)">▼</div>
+            <div class="btn btn-red right" onclick="move(2, 1, 0)">▶</div>
+        </div>
+    </div>
+
+    <div id="win-overlay" class="overlay-screen" style="display: none;">
+        <h1 id="winner-text"></h1>
+        <div class="btn-group">
+            <button class="menu-btn btn-main" onclick="playAgain()">MAIN LAGI</button>
+            <button class="menu-btn btn-alt" onclick="window.location.href='index.html'">MENU UTAMA</button>
+        </div>
+    </div>
+
+    <script>
+        const size = 13;
+        const mid = 6;
+        let pos1 = { x: 0, y: 0 };
+        let pos2 = { x: 12, y: 12 };
+        let mazeData = [];
+        let gameActive = false;
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            initMaze();
+            gameActive = true;
+        }
+
+        function playAgain() {
+            document.getElementById('win-overlay').style.display = 'none';
+            initMaze();
+            gameActive = true;
+        }
+
+        function initMaze() {
+            // Acak Posisi Y
+            if (Math.random() > 0.5) {
+                pos1 = { x: 0, y: 0 };
+                pos2 = { x: 12, y: 12 };
+            } else {
+                pos1 = { x: 0, y: 12 };
+                pos2 = { x: 12, y: 0 };
+            }
+
+            // Reset data labirin
+            mazeData = Array.from({ length: size }, () => new Array(size).fill(1));
+
+            function carve(x, y) {
+                mazeData[y][x] = 0;
+                const dirs = [[0,1],[0,-1],[1,0],[-1,0]].sort(() => Math.random() - 0.5);
+                for (let [dx, dy] of dirs) {
+                    let nx = x + dx*2, ny = y + dy*2;
+                    if (nx >= 0 && nx < size && ny >= 0 && ny < size && mazeData[ny][nx] === 1) {
+                        mazeData[y + dy][x + dx] = 0;
+                        carve(nx, ny);
+                    }
+                }
+            }
+            carve(0, 0);
+
+            // Simetri
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    if (mazeData[y][x] === 0) mazeData[size - 1 - y][size - 1 - x] = 0;
+                }
+            }
+
+            // Buka jalan utama
+            mazeData[mid][mid] = 0;
+            [0, 12].forEach(x => [0, 12].forEach(y => mazeData[y][x] = 0));
+            
+            // Tambah jalan acak
+            for(let i=0; i<15; i++) {
+                let rx = Math.floor(Math.random()*mid);
+                let ry = Math.floor(Math.random()*size);
+                mazeData[ry][rx] = 0;
+                mazeData[size-1-ry][size-1-rx] = 0;
+            }
+
+            drawMaze();
+        }
+
+        function drawMaze() {
+            const container = document.getElementById('maze-container');
+            container.innerHTML = '';
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (mazeData[y][x] === 1) cell.classList.add('wall');
+                    if (x === mid && y === mid) {
+                        cell.classList.add('finish-zone');
+                        cell.innerHTML = '<span class="cheese">🧀</span>';
+                    }
+                    if (x === pos1.x && y === pos1.y) cell.innerHTML += '<span class="mouse-p1">🐭</span>';
+                    if (x === pos2.x && y === pos2.y) cell.innerHTML += '<span class="mouse-p2">🐭</span>';
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function move(p, dx, dy) {
+            if (!gameActive) return;
+            let pos = (p === 1) ? pos1 : pos2;
+            let nx = pos.x + dx; let ny = pos.y + dy;
+            
+            if (nx >= 0 && nx < size && ny >= 0 && ny < size && mazeData[ny][nx] !== 1) {
+                pos.x = nx; pos.y = ny;
+                drawMaze();
+                if (nx === mid && ny === mid) {
+                    gameActive = false;
+                    const overlay = document.getElementById('win-overlay');
+                    const txt = document.getElementById('winner-text');
+                    overlay.style.display = 'flex';
+                    txt.textContent = (p === 1) ? "PLAYER 1 MENANG!" : "PLAYER 2 MENANG!";
+                    txt.style.color = (p === 1) ? "var(--neon-blue)" : "var(--neon-red)";
+                    txt.style.textShadow = (p === 1) ? "0 0 20px var(--neon-blue)" : "0 0 20px var(--neon-red)";
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pong Nyut-Nyutan</title>
+    <style>
+        :root {
+            --p1-neon: #ff0055;
+            --p2-neon: #00f2fe;
+            --ball-neon: #ffffff;
+            --grid-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body { 
+            margin: 0; overflow: hidden; 
+            background-color: #050508; 
+            font-family: 'Arial Black', sans-serif; 
+            touch-action: none; 
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #court { 
+            width: 100vw; height: 100vh; position: relative; 
+            box-sizing: border-box; overflow: hidden;
+            background: 
+                radial-gradient(circle at center, #101015 0%, #050508 100%),
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .goal-line {
+            position: absolute; top: 0; bottom: 0; width: 8px; z-index: 5;
+        }
+        #goal-p1 { 
+            left: 0; background: var(--p1-neon); 
+            box-shadow: 0 0 40px 10px var(--p1-neon);
+        }
+        #goal-p2 { 
+            right: 0; background: var(--p2-neon); 
+            box-shadow: 0 0 40px 10px var(--p2-neon);
+        }
+
+        #center-line { 
+            position: absolute; left: 50%; top: 0; bottom: 0; 
+            width: 4px; background: rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+            transform: translateX(-50%); 
+        }
+        #center-circle {
+            position: absolute; left: 50%; top: 50%;
+            width: 180px; height: 180px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            border-radius: 50%; transform: translate(-50%, -50%);
+        }
+
+        .score-board { 
+            position: absolute; top: 12%; font-size: 18vw; 
+            font-weight: 900; color: rgba(255, 255, 255, 0.03); 
+            pointer-events: none; z-index: 1;
+        }
+        #score-p1 { left: 10%; } #score-p2 { right: 10%; }
+
+        .paddle { 
+            position: absolute; width: 85px; height: 85px; 
+            border-radius: 50%; transform: translate(-50%, -50%); 
+            border: 4px solid #fff; z-index: 20;
+            left: -200px; 
+        }
+        #p1 { 
+            background: radial-gradient(circle, var(--p1-neon) 30%, #440011); 
+            box-shadow: 0 0 50px 5px var(--p1-neon), inset 0 0 20px #fff; 
+        }
+        #p2 { 
+            background: radial-gradient(circle, var(--p2-neon) 30%, #003344); 
+            box-shadow: 0 0 50px 5px var(--p2-neon), inset 0 0 20px #fff; 
+        }
+
+        #ball { 
+            position: absolute; width: 35px; height: 35px; 
+            background: #fff; border-radius: 50%; 
+            box-shadow: 0 0 40px 10px #fff; transform: translate(-50%, -50%); z-index: 10;
+        }
+
+        #ui-overlay { 
+            position: absolute; inset: 0; 
+            background: rgba(0,0,0,0.95);
+            display: flex; flex-direction: column; justify-content: center; 
+            align-items: center; color: white; z-index: 100; 
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px);
+            padding: 40px; border-radius: 35px; border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center; width: 85%; max-width: 450px;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+        .btn-group { display: flex; flex-direction: column; gap: 15px; margin-top: 25px; }
+
+        button { 
+            padding: 18px; font-size: 1.1rem; 
+            background: #fff; color: #000; border: none; border-radius: 50px; 
+            font-weight: 900; cursor: pointer; transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-menu { background: #222; color: white; border: 1px solid rgba(255,255,255,0.1); }
+        button:active { transform: scale(0.95); }
+
+        .shake { animation: shakeHard 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shakeHard {
+            10%, 90% { transform: translate3d(-10px, 0, 0); }
+            20%, 80% { transform: translate3d(12px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-15px, 0, 0); }
+            40%, 60% { transform: translate3d(15px, 0, 0); }
+        }
+    </style>
+</head>
+<body>
+
+<div id="court">
+    <div id="goal-p1" class="goal-line"></div>
+    <div id="goal-p2" class="goal-line"></div>
+    <div id="center-circle"></div>
+    <div id="center-line"></div>
+    <div id="score-p1" class="score-board">0</div>
+    <div id="score-p2" class="score-board">0</div>
+    <div id="p1" class="paddle"></div>
+    <div id="p2" class="paddle"></div>
+    <div id="ball"></div>
+
+    <div id="ui-overlay">
+        <div class="glass-panel">
+            <h1 id="main-title" style="font-size: 2.3rem; margin:0; color: #fff; text-shadow: 0 0 20px var(--p2-neon);">PONG NYUT-NYUTAN</h1>
+            <p id="sub-title" style="margin: 20px 0; color: #ff0055; font-weight: bold; letter-spacing: 1px;">
+                7 POIN DOANG! SAYANGI TUHANMU!
+            </p>
+            <div class="btn-group">
+                <button onclick="initGame()">SIAP PINDAH! (MULAI)</button>
+                <button class="btn-menu" onclick="window.location.href='index.html'">KABUR / TAKUT</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ball = document.getElementById('ball');
+    const p1 = document.getElementById('p1');
+    const p2 = document.getElementById('p2');
+    const overlay = document.getElementById('ui-overlay');
+    const court = document.getElementById('court');
+    
+    let bX, bY, bV_x, bV_y;
+    let p1X, p1Y, p2X, p2Y;
+    let score1 = 0, score2 = 0;
+    let gameRunning = false;
+    const WIN_SCORE = 7;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(freq, type, duration, vol=0.1) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type; osc.frequency.value = freq;
+            g.gain.setValueAtTime(vol, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    function updateVisuals() {
+        p1.style.left = p1X + 'px'; p1.style.top = p1Y + 'px';
+        p2.style.left = p2X + 'px'; p2.style.top = p2Y + 'px';
+    }
+
+    function handleMove(clientX, clientY) {
+        if (!gameRunning) return;
+        if (clientX < window.innerWidth / 2) {
+            p1X = Math.max(55, Math.min(clientX, window.innerWidth / 2 - 60));
+            p1Y = Math.max(45, Math.min(clientY, window.innerHeight - 45));
+        } else {
+            p2X = Math.min(window.innerWidth - 55, Math.max(clientX, window.innerWidth / 2 + 60));
+            p2Y = Math.max(45, Math.min(clientY, window.innerHeight - 45));
+        }
+        updateVisuals();
+    }
+
+    window.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
+    window.addEventListener('pointerdown', (e) => handleMove(e.clientX, e.clientY));
+
+    function resetBall(winner) {
+        bX = window.innerWidth / 2; bY = window.innerHeight / 2;
+        bV_x = winner === 1 ? -15 : 15; 
+        bV_y = (Math.random() - 0.5) * 20;
+    }
+
+    function update() {
+        if (!gameRunning) return;
+        bX += bV_x; bY += bV_y;
+
+        if (bY <= 20 || bY >= window.innerHeight - 20) {
+            bV_y *= -1; playSound(300, 'sine', 0.1, 0.05);
+        }
+
+        if (Math.hypot(bX - p1X, bY - p1Y) < 65) { 
+            bV_x = Math.abs(bV_x) + 0.9; bV_y = (bY - p1Y) * 0.4; 
+            playSound(500, 'triangle', 0.08); 
+        }
+        if (Math.hypot(bX - p2X, bY - p2Y) < 65) { 
+            bV_x = -Math.abs(bV_x) - 0.9; bV_y = (bY - p2Y) * 0.4; 
+            playSound(500, 'triangle', 0.08); 
+        }
+
+        if (bX < -30 || bX > window.innerWidth + 30) {
+            court.classList.remove('shake');
+            void court.offsetWidth;
+            court.classList.add('shake');
+            playSound(80, 'sawtooth', 0.6, 0.4);
+
+            if (bX < 0) { score2++; document.getElementById('score-p2').textContent = score2; resetBall(2); } 
+            else { score1++; document.getElementById('score-p1').textContent = score1; resetBall(1); }
+            
+            if (score1 >= WIN_SCORE || score2 >= WIN_SCORE) {
+                gameRunning = false;
+                overlay.style.display = 'flex';
+                const mainTitle = document.getElementById('main-title');
+                const subTitle = document.getElementById('sub-title');
+                
+                if(score1 >= WIN_SCORE) {
+                    mainTitle.textContent = "PLAYER 1 WIN! 👑";
+                    mainTitle.style.color = "var(--p2-neon)";
+                    subTitle.innerHTML = `SKOR: ${score1} - ${score2}<br><br><span style="color:#ff0055">P2 FIX LOG OUT DARI AGAMA!</span>`;
+                } else {
+                    mainTitle.textContent = "PLAYER 2 WIN! 👑";
+                    mainTitle.style.color = "var(--p1-neon)";
+                    subTitle.innerHTML = `SKOR: ${score1} - ${score2}<br><br><span style="color:#ff0055">P1 BURUAN CARI KITAB BARU!</span>`;
+                }
+            }
+        }
+
+        ball.style.left = bX + 'px'; ball.style.top = bY + 'px';
+        requestAnimationFrame(update);
+    }
+
+    function initGame() {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        score1 = 0; score2 = 0;
+        document.getElementById('score-p1').textContent = "0";
+        document.getElementById('score-p2').textContent = "0";
+        document.getElementById('main-title').textContent = "PONG NYUT-NYUTAN";
+        document.getElementById('sub-title').textContent = "YANG KALAH PINDAH AGAMA!";
+        
+        p1X = 120; p1Y = window.innerHeight / 2;
+        p2X = window.innerWidth - 120; p2Y = window.innerHeight / 2;
+        
+        updateVisuals();
+        overlay.style.display = 'none';
+        gameRunning = true;
+        resetBall(0);
+        update();
+    }
+</script>
+</body>
+</html>

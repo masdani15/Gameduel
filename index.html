@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Adu Nasib - Perusak Pertemanan</title>
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-red: #ff0055;
+            --bg: #050508;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at 50% 50%, #101015 0%, #050508 100%);
+            font-family: 'Arial Black', sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #bg-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 50px 20px 20px;
+            animation: fadeIn 1s ease-out;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 4rem);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            background: linear-gradient(to right, var(--neon-blue), #fff, var(--neon-red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.5));
+            animation: neonPulse 3s infinite;
+        }
+
+        /* INI JUDUL YANG TADI KAMU MAU MUNCULKAN */
+        .perusak-pertemanan {
+            color: var(--neon-red);
+            font-size: 1.5rem;
+            letter-spacing: 10px;
+            margin-top: 10px;
+            text-shadow: 0 0 10px var(--neon-red);
+            animation: glitch 2s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-2deg); opacity: 0.8; }
+            21% { transform: skew(10deg); }
+            25% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        .subtitle {
+            opacity: 0.8;
+            letter-spacing: 2px;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #fff;
+            background: #ff0055;
+            padding: 5px 20px;
+            display: inline-block;
+            transform: rotate(-2deg);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px;
+            width: 100%;
+            max-width: 1200px;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        @keyframes cardPop {
+            from { opacity: 0; transform: scale(0.9) translateY(30px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .game-card {
+            background: var(--glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: white;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: cardPop 0.6s ease-out forwards;
+        }
+
+        .game-card:nth-child(1) { animation-delay: 0.1s; }
+        .game-card:nth-child(2) { animation-delay: 0.2s; }
+        .game-card:nth-child(3) { animation-delay: 0.3s; }
+        .game-card:nth-child(4) { animation-delay: 0.4s; }
+        .game-card:nth-child(5) { animation-delay: 0.5s; }
+        .game-card:nth-child(6) { animation-delay: 0.6s; }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--neon-blue);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 242, 254, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .icon { font-size: 3.5rem; margin-bottom: 15px; }
+
+        .game-card h3 { margin: 10px 0; font-size: 1.4rem; text-transform: uppercase; }
+
+        .game-card p { font-size: 0.85rem; opacity: 0.7; font-family: 'Segoe UI', sans-serif; }
+
+        .tag {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.6rem;
+            background: rgba(255,255,255,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        footer { padding: 40px; text-align: center; z-index: 1; }
+
+        .credits {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.8rem;
+            opacity: 0.3;
+            letter-spacing: 2px;
+        }
+
+        .alt-hover:hover {
+            border-color: var(--neon-red) !important;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 0, 85, 0.2) !important;
+        }
+
+        @keyframes neonPulse {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.5)); }
+            50% { filter: drop-shadow(0 0 25px rgba(0, 242, 254, 0.8)); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="hero">
+        <h1>ARENA ADU MEKANIK</h1>
+        <div class="perusak-pertemanan">PERUSAK PERTEMANAN</div>
+        <div class="subtitle">KALAH PINDAH AGAMA!</div>
+    </div>
+
+    <div class="grid-container">
+        <a href="game1.html" class="game-card">
+            <div class="tag">Tes Emosi</div>
+            <div class="icon">🎈</div>
+            <h3>TUSUK BALON</h3>
+            <p>Pecahin balonnya! Awas layar retak gara-gara nafsu mencet.</p>
+        </a>
+
+        <a href="game2.html" class="game-card alt-hover">
+            <div class="tag">Beban Tim</div>
+            <div class="icon">🏓</div>
+            <h3>PONG NYUT-NYUTAN</h3>
+            <p>Bola secepat cicilan motor. Jangan bengong atau kena mental!</p>
+        </a>
+
+        <a href="game3.html" class="game-card">
+            <div class="tag">Tangan Dewa</div>
+            <div class="icon">⚡</div>
+            <h3>ADU CEPETAN</h3>
+            <p>Siapa yang paling lincah? Yang lambat fix beban keluarga.</p>
+        </a>
+
+        <a href="game4.html" class="game-card alt-hover">
+            <div class="tag">Duel Jadul</div>
+            <div class="icon">❌</div>
+            <h3>SOS ELIT</h3>
+            <p>Game jaman purba versi glow-up. Gini doang kalah? Kebangetan!</p>
+        </a>
+
+        <a href="game5.html" class="game-card">
+            <div class="tag">Cek Pikun</div>
+            <div class="icon">🧠</div>
+            <h3>DIMANA DIA?</h3>
+            <p>Adu memori kartu. Inget kartu aja susah, apalagi inget janji manis.</p>
+        </a>
+
+        <a href="game6.html" class="game-card alt-hover">
+            <div class="tag">Tikus Racing</div>
+            <div class="icon">🧀</div>
+            <h3>LABIRIN MAUT</h3>
+            <p>Jadi tikus pinter bentar. Jangan nyasar ke hati yang salah ya!</p>
+        </a>
+    </div>
+
+    <footer>
+        <div class="credits">
+            CREATED BY AFRI DANI SAPUTRA x GEMINI AI<br>
+            © 2025 - SD Anugerah Abadi 1 Bengalon
+        </div>
+    </footer>
+
+    <script>
+        // Logika partikel dan suara tetap ada
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.color = Math.random() > 0.5 ? '#00f2fe' : '#ff0055';
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0; if (this.y > canvas.height) this.y = 0;
+            }
+            draw() {
+                ctx.fillStyle = this.color; ctx.globalAlpha = 0.2;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+        function createParticles() { for (let i = 0; i < 40; i++) particles.push(new Particle()); }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        initCanvas(); createParticles(); animate();
+        window.addEventListener('resize', initCanvas);
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playClickSound() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('pointerdown', playClickSound);
+        });
+    </script>
+</body>
+</html>
